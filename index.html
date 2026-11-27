@@ -1,20 +1,142 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ABNT SMART EDITOR — Você escreve. Nós organizamos conforme a ABNT.</title>
-    <meta name="description" content="Plataforma inteligente para criação, edição, organização e formatação automática de trabalhos acadêmicos, escolares e científicos conforme as normas ABNT vigentes." />
-    <meta property="og:title" content="ABNT SMART EDITOR" />
-    <meta property="og:description" content="Você escreve. Nós organizamos conforme a ABNT. Editor com preview A4 em tempo real e exportação PDF e Word." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  </head>
-  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102744">
+  <meta name="description" content="ABNT GALÁTICO — Editor Acadêmico Inteligente. Organize seus trabalhos acadêmicos em um só lugar.">
+  <title>ABNT GALÁTICO | Editor Acadêmico Inteligente</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ABNT Galático - início">
+      <span class="brand-mark">✧</span>
+      <span><strong>ABNT GALÁTICO</strong><small>EDITOR ACADÊMICO INTELIGENTE</small></span>
+    </a>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeMode" title="Alternar modo claro/escuro" aria-label="Alternar modo">☾</button>
+      <select id="colorTheme" aria-label="Tema de cores">
+        <option value="default">Padrão</option><option value="blue">Azul</option>
+        <option value="pink">Rosa</option><option value="purple">Roxo</option>
+      </select>
+      <button class="btn btn-primary" id="newDocument">＋ Novo trabalho</button>
+    </div>
+  </header>
+
+  <main id="homeView" class="home-view">
+    <section class="hero">
+      <div class="hero-orbit">✧</div>
+      <span class="eyebrow">SEU ESPAÇO DE PRODUÇÃO ACADÊMICA</span>
+      <h1>Seu conhecimento.<br><em>Sua missão.</em></h1>
+      <p>Seu trabalho nas normas ABNT.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-large" id="heroNew">＋ Criar novo trabalho</button>
+        <button class="btn btn-glass btn-large" id="importProject">⇧ Importar projeto</button>
+        <input id="importFile" type="file" accept=".json,.abntproj.json" hidden>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading"><div><span class="eyebrow">BIBLIOTECA</span><h2>Meus trabalhos</h2></div><span id="documentCount" class="muted">0 documentos</span></div>
+      <div id="recentDocuments" class="document-grid"><div class="empty-state">Seus trabalhos salvos neste navegador aparecerão aqui.</div></div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading"><div><span class="eyebrow">COMECE COM UM MODELO</span><h2>O que você vai criar?</h2></div></div>
+      <div id="templateGrid" class="template-grid"></div>
+    </section>
+
+    <section class="standards-panel">
+      <div><span class="eyebrow">REFERÊNCIAS NORMATIVAS</span><h2>Organização acadêmica</h2><p class="muted">Modelos iniciais para diferentes tipos de produção acadêmica. Confira sempre as exigências da sua instituição e as versões vigentes das normas.</p></div>
+      <div class="standard-list">
+        <span><b>NBR 14724</b> Trabalhos acadêmicos</span>
+        <span><b>NBR 10520</b> Citações em documentos</span>
+        <span><b>NBR 6023</b> Referências</span>
+        <span><b>NBR 6027</b> Sumário</span>
+      </div>
+    </section>
+    <footer class="site-footer"><span>ABNT GALÁTICO · Seu conhecimento. Sua missão. Seu trabalho nas normas ABNT.</span><span>Seus projetos ficam salvos neste navegador.</span></footer>
+  </main>
+
+  <main id="editorView" class="editor-view" hidden>
+    <div class="editor-toolbar-top">
+      <button class="btn btn-soft" id="backHome">← Início</button>
+      <div class="current-document"><strong id="currentTitle">Novo trabalho</strong><span id="saveStatus">Não salvo</span></div>
+      <div class="top-actions">
+        <button class="btn btn-soft" id="saveDocument">Salvar</button>
+        <button class="btn btn-primary" id="printDocument">Imprimir / PDF</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <aside class="sidebar panel">
+        <div class="panel-heading"><h3>Dados do trabalho</h3></div>
+        <label>Instituição<input id="fieldInstitution" placeholder="Nome da instituição"></label>
+        <label>Curso<input id="fieldCourse" placeholder="Nome do curso"></label>
+        <label>Autor(a)<input id="fieldAuthor" placeholder="Nome completo"></label>
+        <label>Título<input id="fieldTitle" placeholder="Título do trabalho"></label>
+        <label>Subtítulo<input id="fieldSubtitle" placeholder="Subtítulo (opcional)"></label>
+        <label>Cidade<input id="fieldCity" placeholder="Cidade"></label>
+        <label>Ano<input id="fieldYear" placeholder="2026"></label>
+        <div class="panel-heading section-title"><h3>Estrutura do trabalho</h3><button class="text-btn" id="addSection">＋ Seção</button></div>
+        <nav id="sectionList" class="section-list"></nav>
+        <div class="sidebar-foot"><button class="btn btn-soft full" id="openReferences">↗ Referências e fontes</button><button class="btn btn-soft full" id="openCheck">✓ Verificar trabalho</button></div>
+      </aside>
+
+      <section class="writing-column panel">
+        <div class="writing-head"><div><span class="eyebrow">ÁREA DE EDIÇÃO</span><h2 id="activeSectionTitle">Introdução</h2></div><span class="word-count" id="wordCount">0 palavras</span></div>
+        <div class="format-toolbar" role="toolbar" aria-label="Formatação de texto">
+          <button data-command="bold" title="Negrito"><b>B</b></button>
+          <button data-command="italic" title="Itálico"><i>I</i></button>
+          <button data-command="underline" title="Sublinhado"><u>U</u></button>
+          <span></span>
+          <button data-command="h2" title="Subtítulo">H2</button>
+          <button data-command="h3" title="Subseção">H3</button>
+          <button data-command="ul" title="Lista">• Lista</button>
+          <button data-command="ol" title="Lista numerada">1. Lista</button>
+          <span></span>
+          <button data-command="left" title="Alinhar à esquerda">⇤</button>
+          <button data-command="center" title="Centralizar">↔</button>
+          <button data-command="justify" title="Justificar">☰</button>
+        </div>
+        <div id="textEditor" class="text-editor" contenteditable="true" spellcheck="true" data-placeholder="Comece a escrever seu trabalho aqui..."></div>
+        <div class="writing-footer"><span>Editor de conteúdo · Alterações salvas ao clicar em Salvar</span><span id="editorMessage"></span></div>
+      </section>
+
+      <aside class="preview-column">
+        <div class="preview-heading"><div><span class="eyebrow">VISUALIZAÇÃO</span><h2>Prévia A4</h2></div><span class="preview-note">A prévia acompanha a seção selecionada</span></div>
+        <div class="paper-stage">
+          <article class="paper cover-paper" id="coverPreview">
+            <div class="paper-institution" id="previewInstitution"></div>
+            <div class="paper-author" id="previewAuthor"></div>
+            <div class="paper-title"><strong id="previewTitle">TÍTULO DO TRABALHO</strong><span id="previewSubtitle"></span></div>
+            <div class="paper-bottom"><span id="previewCity"></span><span id="previewYear"></span></div>
+          </article>
+          <article class="paper content-paper">
+            <h2 id="previewSectionTitle">INTRODUÇÃO</h2>
+            <div id="previewContent" class="preview-content"></div>
+          </article>
+        </div>
+      </aside>
+    </div>
+
+    <div class="bottom-actions">
+      <button class="btn btn-soft" id="bottomReferences">↗ Referências (<span id="referenceCount">0</span>)</button>
+      <button class="btn btn-soft" id="bottomCheck">✓ Conferir estrutura</button>
+      <button class="btn btn-soft" id="exportBackup">⇩ Backup JSON</button>
+      <button class="btn btn-primary" id="bottomPrint">Imprimir / Salvar PDF</button>
+    </div>
+  </main>
+
+  <div id="modalLayer" class="modal-layer" hidden>
+    <section class="modal panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeModal" aria-label="Fechar">×</button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
 </html>
