@@ -36,22 +36,24 @@ export const CoverMetadataForm: React.FC<CoverMetadataFormProps> = ({ doc, onCha
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-            Nome da Instituição
+            Nome da Instituição {doc.type === 'projeto_de_vida' ? '(opcional)' : ''}
           </label>
           <input
             type="text"
             value={meta.institution}
+            placeholder={doc.type === 'projeto_de_vida' ? 'Opcional — não preencher se não aplicável' : ''}
             onChange={(e) => updateMeta({ institution: e.target.value })}
             className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-800"
           />
         </div>
         <div>
           <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-            Nome do Curso / Programa
+            Nome do Curso / Programa {doc.type === 'projeto_de_vida' ? '(opcional)' : ''}
           </label>
           <input
             type="text"
             value={meta.course}
+            placeholder={doc.type === 'projeto_de_vida' ? 'Opcional' : ''}
             onChange={(e) => updateMeta({ course: e.target.value })}
             className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-800"
           />
@@ -72,7 +74,7 @@ export const CoverMetadataForm: React.FC<CoverMetadataFormProps> = ({ doc, onCha
         </div>
         <div>
           <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-            Orientador(a)
+            Orientador(a) {doc.type === 'projeto_de_vida' ? '(opcional)' : ''}
           </label>
           <input
             type="text"
@@ -83,7 +85,7 @@ export const CoverMetadataForm: React.FC<CoverMetadataFormProps> = ({ doc, onCha
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
             Título do Trabalho
@@ -104,6 +106,18 @@ export const CoverMetadataForm: React.FC<CoverMetadataFormProps> = ({ doc, onCha
             value={meta.subtitle}
             onChange={(e) => updateMeta({ subtitle: e.target.value })}
             className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-800"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+            Período Complementar (ex.: 2026–2030)
+          </label>
+          <input
+            type="text"
+            value={meta.periodRange || ''}
+            placeholder="Ex.: 2026–2030"
+            onChange={(e) => updateMeta({ periodRange: e.target.value })}
+            className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-800 tabular-nums"
           />
         </div>
       </div>

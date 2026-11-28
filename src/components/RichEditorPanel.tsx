@@ -44,9 +44,10 @@ import {
   sortReferencesAlphabetically,
 } from '../abnt/formatter';
 import { SECTION_GUIDES } from '../abnt/guideContent';
-import { AbntDocument, DocumentSection } from '../abnt/types';
+import { AbntDocument, DocumentSection, LifeProjectData } from '../abnt/types';
 import { uid } from '../storage/localRepository';
 import { CoverMetadataForm } from './CoverMetadataModal';
+import { LifeProjectWidgets } from './LifeProjectWidgets';
 
 interface RichEditorPanelProps {
   doc: AbntDocument;
@@ -659,6 +660,29 @@ export const RichEditorPanel: React.FC<RichEditorPanelProps> = ({
                   className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-800"
                 />
               </div>
+            )}
+
+            {(activeSection.kind === 'swot' ||
+              activeSection.kind === 'plano_acao' ||
+              activeSection.kind === 'indicadores' ||
+              activeSection.kind === 'cronograma') && (
+              <LifeProjectWidgets
+                doc={doc}
+                sectionId={activeSection.id}
+                kind={activeSection.kind}
+                onSyncSectionWithData={(lifeProject: LifeProjectData, generatedHtml: string) => {
+                  onChangeDoc({
+                    ...doc,
+                    lifeProject,
+                    sections: doc.sections.map((s) =>
+                      s.id === activeSection.id ? { ...s, content: generatedHtml } : s
+                    ),
+                  });
+                  if (editor) {
+                    editor.commands.setContent(generatedHtml, { emitUpdate: false });
+                  }
+                }}
+              />
             )}
 
             {/* Contextual Section Writing Guide */}

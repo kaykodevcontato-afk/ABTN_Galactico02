@@ -1,3 +1,4 @@
+import { createDefaultLifeProjectData } from '../abnt/lifeProjectHelpers';
 import {
   CURRENT_STANDARDS_VERSION,
   DEFAULT_ABNT_STANDARDS,
@@ -32,20 +33,22 @@ export function createDocumentFromTemplate(
 ): AbntDocument {
   const spec = DOCUMENT_TYPE_SPECS[type];
   const yearNow = String(new Date().getFullYear());
+  const isLifeProject = type === 'projeto_de_vida';
   const baseMeta: DocumentMetadata = {
-    institution: partialMeta.institution ?? 'Universidade Federal Exemplo',
+    institution: partialMeta.institution ?? (isLifeProject ? '' : 'Universidade Federal Exemplo'),
     department: partialMeta.department ?? '',
-    course: partialMeta.course ?? 'Ciência da Computação',
+    course: partialMeta.course ?? (isLifeProject ? '' : 'Ciência da Computação'),
     author: partialMeta.author ?? 'Nome Completo do Autor',
-    title: partialMeta.title ?? `Novo ${spec.name}`,
+    title: partialMeta.title ?? (isLifeProject ? 'Projeto de Vida' : `Novo ${spec.name}`),
     subtitle: partialMeta.subtitle ?? '',
-    advisor: partialMeta.advisor ?? 'Prof. Dr. Orientador(a)',
+    periodRange: partialMeta.periodRange ?? (isLifeProject ? '2026–2030' : ''),
+    advisor: partialMeta.advisor ?? (isLifeProject ? '' : 'Prof. Dr. Orientador(a)'),
     coAdvisor: partialMeta.coAdvisor ?? '',
     natureNote: '',
-    city: partialMeta.city ?? 'São Paulo',
+    city: partialMeta.city ?? (isLifeProject ? '' : 'São Paulo'),
     year: partialMeta.year ?? yearNow,
     approvalDate: partialMeta.approvalDate ?? `${yearNow}`,
-    bancaMembers: partialMeta.bancaMembers ?? ['Prof. Dr. Membro Titular 1', 'Prof. Dr. Membro Titular 2'],
+    bancaMembers: partialMeta.bancaMembers ?? (isLifeProject ? [] : ['Prof. Dr. Membro Titular 1', 'Prof. Dr. Membro Titular 2']),
     reviewedWorkRef: partialMeta.reviewedWorkRef ?? '',
     authorCredentials: partialMeta.authorCredentials ?? '',
   };
@@ -71,6 +74,7 @@ export function createDocumentFromTemplate(
     })),
     references: [],
     footnotes: [],
+    lifeProject: isLifeProject ? createDefaultLifeProjectData() : undefined,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     standardsSnapshotVersion: CURRENT_STANDARDS_VERSION,

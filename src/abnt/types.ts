@@ -10,6 +10,7 @@ export type DocumentTypeId =
   | 'relatorio_estagio'
   | 'dissertacao'
   | 'tese'
+  | 'projeto_de_vida'
   | 'personalizado';
 
 export type SectionPart = 'pre_textual' | 'textual' | 'post_textual';
@@ -32,6 +33,10 @@ export type SectionKind =
   | 'resultados'
   | 'discussao'
   | 'conclusao'
+  | 'swot'
+  | 'plano_acao'
+  | 'indicadores'
+  | 'cronograma'
   | 'referencias'
   | 'apendice'
   | 'anexo'
@@ -59,6 +64,7 @@ export interface DocumentMetadata {
   author: string;
   title: string;
   subtitle: string;
+  periodRange?: string; // Ex: "2026–2030" for Projeto de Vida
   advisor: string;
   coAdvisor?: string;
   natureNote: string;
@@ -68,6 +74,50 @@ export interface DocumentMetadata {
   bancaMembers?: string[];
   reviewedWorkRef?: string; // For Resenha Crítica
   authorCredentials?: string; // For Artigo Científico / Resenha
+}
+
+export interface SwotMatrixData {
+  forces: string[];
+  weaknesses: string[];
+  opportunities: string[];
+  threats: string[];
+}
+
+export interface ActionPlanItem {
+  id: string;
+  strategy: string;
+  objective?: string;
+  action?: string;
+  deadline?: string;
+  resources?: string;
+  status?: '' | 'Planejada' | 'Em andamento' | 'Concluída';
+  completionIndicator?: string;
+}
+
+export interface ProgressIndicatorItem {
+  id: string;
+  name: string;
+  metric?: string;
+  target?: string;
+  current?: string;
+  frequency?: string;
+}
+
+export interface TimelineEntry {
+  id: string;
+  year: string;
+  semester: '1º Semestre' | '2º Semestre' | 'Anual';
+  goal: string;
+  reviewNote?: string;
+  status?: '' | 'Planejado' | 'Em andamento' | 'Concluído';
+}
+
+export interface LifeProjectData {
+  swot: SwotMatrixData;
+  actionPlan: ActionPlanItem[];
+  indicators: ProgressIndicatorItem[];
+  timeline: TimelineEntry[];
+  periodicReviewNote?: string;
 }
 
 export type FontFamilyOption = 'Times New Roman' | 'Arial';
@@ -156,6 +206,7 @@ export interface AbntDocument {
   sections: DocumentSection[];
   references: BibliographicReference[];
   footnotes: DocumentFootnote[];
+  lifeProject?: LifeProjectData;
   createdAt: string;
   updatedAt: string;
   standardsSnapshotVersion: string;

@@ -55,19 +55,22 @@ export async function exportDocumentToPdf(doc: AbntDocument): Promise<void> {
         pdf.setFontSize(12);
 
         if (!isFolhaRosto) {
-          pdf.text((doc.metadata.institution || '').toUpperCase(), leftMm + contentWidthMm / 2, topMm + 4, {
-            align: 'center',
-            maxWidth: contentWidthMm,
-          });
+          if (doc.metadata.institution) {
+            pdf.text(doc.metadata.institution.toUpperCase(), leftMm + contentWidthMm / 2, topMm + 4, {
+              align: 'center',
+              maxWidth: contentWidthMm,
+            });
+          }
           if (doc.metadata.course) {
             pdf.setFont(baseFont, 'normal');
-            pdf.text((doc.metadata.course || '').toUpperCase(), leftMm + contentWidthMm / 2, topMm + 12, {
+            pdf.text(doc.metadata.course.toUpperCase(), leftMm + contentWidthMm / 2, topMm + 12, {
               align: 'center',
               maxWidth: contentWidthMm,
             });
           }
           pdf.setFont(baseFont, 'bold');
-          pdf.text((doc.metadata.author || '').toUpperCase(), leftMm + contentWidthMm / 2, topMm + 38, {
+          const authorY = doc.metadata.institution || doc.metadata.course ? topMm + 38 : topMm + 8;
+          pdf.text((doc.metadata.author || '').toUpperCase(), leftMm + contentWidthMm / 2, authorY, {
             align: 'center',
             maxWidth: contentWidthMm,
           });
@@ -85,11 +88,20 @@ export async function exportDocumentToPdf(doc: AbntDocument): Promise<void> {
         const titleLines = pdf.splitTextToSize(titleStr, contentWidthMm);
         pdf.text(titleLines, leftMm + contentWidthMm / 2, 128, { align: 'center' });
 
+        let nextCenterY = 128 + titleLines.length * 7 + 3;
         if (doc.metadata.subtitle) {
           pdf.setFont(baseFont, 'normal');
           pdf.setFontSize(12);
           const subLines = pdf.splitTextToSize(doc.metadata.subtitle, contentWidthMm);
-          pdf.text(subLines, leftMm + contentWidthMm / 2, 128 + titleLines.length * 7 + 3, { align: 'center' });
+          pdf.text(subLines, leftMm + contentWidthMm / 2, nextCenterY, { align: 'center' });
+          nextCenterY += subLines.length * 6 + 3;
+        }
+        if (doc.metadata.periodRange) {
+          pdf.setFont(baseFont, 'normal');
+          pdf.setFontSize(11);
+          pdf.text(`Período: ${doc.metadata.periodRange}`, leftMm + contentWidthMm / 2, nextCenterY, {
+            align: 'center',
+          });
         }
 
         if (isFolhaRosto && doc.metadata.natureNote) {
@@ -107,9 +119,11 @@ export async function exportDocumentToPdf(doc: AbntDocument): Promise<void> {
         // City and Year at bottom
         pdf.setFont(baseFont, 'normal');
         pdf.setFontSize(12);
-        pdf.text((doc.metadata.city || '').toUpperCase(), leftMm + contentWidthMm / 2, 297 - bottomMm - 10, {
-          align: 'center',
-        });
+        if (doc.metadata.city) {
+          pdf.text(doc.metadata.city.toUpperCase(), leftMm + contentWidthMm / 2, 297 - bottomMm - 10, {
+            align: 'center',
+          });
+        }
         pdf.text(doc.metadata.year || '', leftMm + contentWidthMm / 2, 297 - bottomMm - 3, {
           align: 'center',
         });

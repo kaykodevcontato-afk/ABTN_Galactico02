@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowUp,
   ChevronRight,
+  Copy,
   Eye,
   EyeOff,
   Indent,
@@ -79,6 +80,19 @@ export const StructurePanel: React.FC<StructurePanelProps> = ({
     if (activeSectionId === sec.id && updated.length > 0) {
       onSelectSection(updated[0].id);
     }
+  };
+
+  const duplicateSection = (sec: DocumentSection, index: number) => {
+    const copySec: DocumentSection = {
+      ...sec,
+      id: uid('sec'),
+      title: `${sec.title} (Cópia)`,
+      locked: false,
+    };
+    const next = [...doc.sections];
+    next.splice(index + 1, 0, copySec);
+    onUpdateSections(next);
+    onSelectSection(copySec.id);
   };
 
   const addSection = (preset: (typeof ADDABLE_PRESETS)[number]) => {
@@ -285,6 +299,14 @@ export const StructurePanel: React.FC<StructurePanelProps> = ({
                           className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 cursor-pointer"
                         >
                           <Pencil className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => duplicateSection(sec, globalIndex)}
+                          title="Duplicar seção"
+                          className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 cursor-pointer"
+                        >
+                          <Copy className="w-3 h-3" />
                         </button>
                         <button
                           type="button"

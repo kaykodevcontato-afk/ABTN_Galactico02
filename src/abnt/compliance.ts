@@ -61,12 +61,14 @@ export function analyzeAbntCompliance(doc: AbntDocument): ComplianceReport {
 
   // 4. Dados obrigatórios de Capa / Folha de Rosto / Identificação
   const missingMeta: string[] = [];
-  if (!doc.metadata.institution.trim()) missingMeta.push('Instituição');
+  if (doc.type !== 'projeto_de_vida' && !doc.metadata.institution.trim()) missingMeta.push('Instituição');
   if (!doc.metadata.author.trim()) missingMeta.push('Nome do autor');
   if (!doc.metadata.title.trim()) missingMeta.push('Título do trabalho');
   if (!doc.metadata.city.trim()) missingMeta.push('Cidade');
   if (!doc.metadata.year.trim()) missingMeta.push('Ano');
-  if (spec.hasFolhaRosto && !doc.metadata.natureNote.trim()) missingMeta.push('Nota de natureza do trabalho');
+  if (doc.type !== 'projeto_de_vida' && spec.hasFolhaRosto && !doc.metadata.natureNote.trim()) {
+    missingMeta.push('Nota de natureza do trabalho');
+  }
 
   items.push({
     id: 'metadata',
@@ -75,7 +77,7 @@ export function analyzeAbntCompliance(doc: AbntDocument): ComplianceReport {
     status: missingMeta.length === 0 ? 'ok' : 'missing',
     detail:
       missingMeta.length === 0
-        ? 'Todos os campos obrigatórios de identificação (instituição, autor, título, cidade e ano) estão preenchidos.'
+        ? 'Todos os campos obrigatórios de identificação estão preenchidos.'
         : `Campos ausentes: ${missingMeta.join(', ')}.`,
     suggestion: missingMeta.length === 0 ? undefined : 'Preencha os dados faltantes no formulário Capa / Folha de Rosto.',
   });
@@ -191,14 +193,24 @@ export function analyzeAbntCompliance(doc: AbntDocument): ComplianceReport {
   const isAlphabetical = doc.references.every((r, idx) => r.id === sortedRefs[idx]?.id);
 
   if (doc.references.length === 0) {
-    items.push({
-      id: 'references_present',
-      category: 'Citações e Referências',
-      label: 'Referências bibliográficas cadastradas (NBR 6023:2025)',
-      status: spec.mandatoryKinds.includes('referencias') ? 'missing' : 'warning',
-      detail: 'Nenhuma referência bibliográfica foi cadastrada ainda.',
-      suggestion: 'Cadastre ao menos uma fonte no módulo Citações & Referências.',
-    });
+    if (doc.type === 'projeto_de_vida' && !enabledSections.some((s) => s.kind === 'referencias')) {
+      items.push({
+        id: 'references_optional',
+        category: 'Citações e Referências',
+        label: 'Referências bibliográficas (opcional no Projeto de Vida)',
+        status: 'ok',
+        detail: 'Seção de Referências opcional desativada por não haver fontes externas citadas.',
+      });
+    } else {
+      items.push({
+        id: 'references_present',
+        category: 'Citações e Referências',
+        label: 'Referências bibliográficas cadastradas (NBR 6023:2025)',
+        status: spec.mandatoryKinds.includes('referencias') ? 'missing' : 'warning',
+        detail: 'Nenhuma referência bibliográfica foi cadastrada ainda.',
+        suggestion: 'Cadastre ao menos uma fonte no módulo Citações & Referências.',
+      });
+    }
   } else {
     items.push({
       id: 'references_complete',
@@ -236,9 +248,15 @@ export function analyzeAbntCompliance(doc: AbntDocument): ComplianceReport {
       id: 'citations_detected',
       category: 'Citações e Referências',
       label: 'Presença de citações no texto (NBR 10520:2023)',
-      status: 'warning',
-      detail: 'Nenhuma citação no formato autor-data "(Sobrenome, ano)" foi identificada nas seções textuais.',
-      suggestion: 'Utilize o botão "Inserir Citação" no editor para vincular citações às suas referências.',
+      status: doc.type === 'projeto_de_vida' ? 'ok' : 'warning',
+      detail:
+        doc.type === 'projeto_de_vida'
+          ? 'Nenhuma citação externa obrigatória para Projeto de Vida autoral.'
+          : 'Nenhuma citação no formato autor-data "(Sobrenome, ano)" foi identificada nas seções textuais.',
+      suggestion:
+        doc.type === 'projeto_de_vida'
+          ? undefined
+          : 'Utilize o botão "Inserir Citação" no editor para vincular citações às suas referências.',
     });
   } else {
     const unmatchedCitations: string[] = [];

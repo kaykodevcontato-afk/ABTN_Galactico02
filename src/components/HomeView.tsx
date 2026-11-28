@@ -5,13 +5,14 @@ import {
   FileArchive,
   FilePlus2,
   FileText,
+  FileUp,
   FolderOpen,
   Moon,
   Scale,
   Search,
   Sun,
+  Target,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import { computeDocumentProgress } from '../abnt/formatter';
 import { DOCUMENT_TYPE_SPECS } from '../abnt/standards';
@@ -86,7 +87,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <input
         ref={fileInputRef}
         type="file"
-        accept=".abntproj,.json,.txt,.md,.html"
+        accept=".abntproj,.json,.txt,.md,.html,.pdf,application/pdf"
         onChange={handleFileChange}
         className="hidden"
       />
@@ -179,13 +180,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <section id="home-hero" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-10">
           <div className="max-w-3xl space-y-4">
             <p className="text-sm font-medium text-blue-900 dark:text-blue-400">
-              Editor Acadêmico Inteligente · NBR 14724 · NBR 10520 · NBR 6023
+              Editor Acadêmico Inteligente · v0.0.1.2
             </p>
             <h1 className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-slate-900 dark:text-white text-balance">
               Você escreve. Nós organizamos conforme a ABNT.
             </h1>
             <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-              Crie trabalhos escolares, TCCs, artigos científicos, monografias, dissertações e teses com visualização A4 em tempo real, sumário automático, citações vinculadas e exportação fiel em PDF e Word.
+              Crie trabalhos acadêmicos, TCCs, artigos ou Projetos de Vida (2026–2030) com importação de PDF, pré-visualização A4 em tempo real e exportação para PDF, Word e HTML/CSS/JS.
             </p>
 
             <div className="pt-3 flex flex-wrap items-center gap-3">
@@ -200,11 +201,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
               <button
                 type="button"
-                onClick={() => scrollToSection('meus_trabalhos', 'meus-trabalhos-section')}
-                className="px-5 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                onClick={() => onCreateNew('projeto_de_vida')}
+                className="px-5 py-2.5 text-sm font-medium text-blue-950 dark:text-blue-200 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer"
               >
-                <FolderOpen className="w-4 h-4" />
-                <span>Meus trabalhos</span>
+                <Target className="w-4 h-4" />
+                <span>Projeto de Vida</span>
               </button>
 
               <button
@@ -212,8 +213,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onClick={() => fileInputRef.current?.click()}
                 className="px-5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer"
               >
-                <Upload className="w-4 h-4" />
-                <span>Abrir documento</span>
+                <FileUp className="w-4 h-4" />
+                <span>Importar PDF / Abrir</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => scrollToSection('meus_trabalhos', 'meus-trabalhos-section')}
+                className="px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer"
+              >
+                <FolderOpen className="w-4 h-4" />
+                <span>Meus trabalhos</span>
               </button>
             </div>
           </div>
@@ -429,7 +439,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <span>ABNT SMART EDITOR · Você escreve. Nós organizamos conforme a ABNT.</span>
+          <span>ABNT SMART EDITOR · v0.0.1.2 · Você escreve. Nós organizamos conforme a ABNT.</span>
           <button
             type="button"
             disabled={exportingGitHub}

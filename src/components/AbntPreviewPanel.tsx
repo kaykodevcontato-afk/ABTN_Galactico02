@@ -42,9 +42,17 @@ export const AbntPageSheet: React.FC<AbntPageSheetProps> = ({
           <div className="text-center space-y-1">
             {!isFolhaRosto ? (
               <>
-                <p className="font-bold uppercase tracking-wide">{doc.metadata.institution}</p>
+                {doc.metadata.institution && (
+                  <p className="font-bold uppercase tracking-wide">{doc.metadata.institution}</p>
+                )}
                 {doc.metadata.course && <p className="uppercase">{doc.metadata.course}</p>}
-                <p className="font-bold uppercase pt-14">{doc.metadata.author}</p>
+                <p
+                  className={`font-bold uppercase ${
+                    doc.metadata.institution || doc.metadata.course ? 'pt-14' : 'pt-4'
+                  }`}
+                >
+                  {doc.metadata.author}
+                </p>
               </>
             ) : (
               <p className="font-bold uppercase pt-2">{doc.metadata.author}</p>
@@ -56,6 +64,11 @@ export const AbntPageSheet: React.FC<AbntPageSheetProps> = ({
               {doc.metadata.title}
             </p>
             {doc.metadata.subtitle && <p className="mt-2">{doc.metadata.subtitle}</p>}
+            {doc.metadata.periodRange && (
+              <p className="mt-2" style={{ fontSize: '11pt' }}>
+                Período: {doc.metadata.periodRange}
+              </p>
+            )}
           </div>
 
           <div className="space-y-10">
@@ -67,7 +80,7 @@ export const AbntPageSheet: React.FC<AbntPageSheetProps> = ({
             )}
 
             <div className="text-center leading-tight">
-              <p className="uppercase">{doc.metadata.city}</p>
+              {doc.metadata.city && <p className="uppercase">{doc.metadata.city}</p>}
               <p>{doc.metadata.year}</p>
             </div>
           </div>

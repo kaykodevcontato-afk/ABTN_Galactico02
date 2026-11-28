@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, FileUp, X } from 'lucide-react';
 import { DOCUMENT_TYPE_SPECS, INSTITUTIONAL_PROFILES } from '../abnt/standards';
 import { DocumentTypeId, FontFamilyOption, InstitutionalProfile } from '../abnt/types';
 
@@ -7,6 +7,7 @@ interface CreateDocumentModalProps {
   initialType?: DocumentTypeId;
   profiles: InstitutionalProfile[];
   onClose: () => void;
+  onImportPdf?: (file: File) => void;
   onCreate: (payload: {
     type: DocumentTypeId;
     institution: string;
@@ -14,6 +15,7 @@ interface CreateDocumentModalProps {
     author: string;
     title: string;
     subtitle: string;
+    periodRange?: string;
     advisor: string;
     city: string;
     year: string;
@@ -26,6 +28,7 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = ({
   initialType,
   profiles,
   onClose,
+  onImportPdf,
   onCreate,
 }) => {
   const [step, setStep] = useState<1 | 2>(initialType ? 2 : 1);
@@ -36,14 +39,17 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = ({
   const [author, setAuthor] = useState('');
   const [title, setTitle] = useState('');
   const [subtitle, setSubtitle] = useState('');
+  const [periodRange, setPeriodRange] = useState(initialType === 'projeto_de_vida' ? '2026–2030' : '');
   const [advisor, setAdvisor] = useState('');
   const [city, setCity] = useState('');
   const [year, setYear] = useState(String(new Date().getFullYear()));
   const [profileId, setProfileId] = useState(profiles[0]?.id || INSTITUTIONAL_PROFILES[0].id);
   const [fontFamily, setFontFamily] = useState<FontFamilyOption>('Times New Roman');
   const [errorMsg, setErrorMsg] = useState('');
+  const pdfInputRef = useRef<HTMLInputElement>(null);
 
   const spec = DOCUMENT_TYPE_SPECS[selectedType];
+  const isLifeProject = selectedType === 'projeto_de_vida';
 
   const handleProfileChange = (id: string) => {
     setProfileId(id);
@@ -64,13 +70,14 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = ({
     setErrorMsg('');
     onCreate({
       type: selectedType,
-      institution: institution.trim() || 'Instituição de Ensino',
-      course: course.trim() || 'Curso / Disciplina',
+      institution: isLifeProject ? institution.trim() : institution.trim() || 'Instituição de Ensino',
+      course: isLifeProject ? course.trim() : course.trim() || 'Curso / Disciplina',
       author: author.trim(),
       title: title.trim(),
       subtitle: subtitle.trim(),
+      periodRange: periodRange.trim() || (isLifeProject ? '2026–2030' : ''),
       advisor: advisor.trim(),
-      city: city.trim() || 'Cidade',
+      city: city.trim() || (isLifeProject ? '' : 'Cidade'),
       year: year.trim() || String(new Date().getFullYear()),
       fontFamily,
       profileId,
@@ -79,6 +86,20 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <input
+        ref={pdfInputRef}
+        type="file"
+        accept=".pdf,application/pdf"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f && onImportPdf) {
+            onImportPdf(f);
+            onClose();
+          }
+          e.target.value = '';
+        }}
+      />
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div>
@@ -144,25 +165,25 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Nome da Instituição
+                    Nome da Instituição {isLifeProject ? '(opcional)' : ''}
                   </label>
                   <input
                     type="text"
                     value={institution}
                     onChange={(e) => setInstitution(e.target.value)}
-                    placeholder="Ex.: Universidade de São Paulo"
+                    placeholder={isLifeProject ? 'Opcional — não inventar se não aplicável' : 'Ex.: Universidade de São Paulo'}
                     className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-800"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Curso / Programa / Disciplina
+                    Curso / Programa / Disciplina {isLifeProject ? '(opcional)' : ''}
                   </label>
                   <input
                     type="text"
                     value={course}
                     onChange={(e) => setCourse(e.target.value)}
-                    placeholder="Ex.: Engenharia de Software"
+                    placeholder={isLifeProject ? 'Opcional' : 'Ex.: Engenharia de Software'}
                     className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-800"
                   />
                 </div>
@@ -196,7 +217,7 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Título do Trabalho *
@@ -206,7 +227,7 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = ({
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Título principal"
+                    placeholder={isLifeProject ? 'Projeto de Vida' : 'Título principal'}
                     className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-800"
                   />
                 </div>
@@ -220,6 +241,18 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = ({
                     onChange={(e) => setSubtitle(e.target.value)}
                     placeholder="Subtítulo explicativo"
                     className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-800"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Período (opcional)
+                  </label>
+                  <input
+                    type="text"
+                    value={periodRange}
+                    onChange={(e) => setPeriodRange(e.target.value)}
+                    placeholder={isLifeProject ? '2026–2030' : 'Ex.: 2026–2030'}
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-800 tabular-nums"
                   />
                 </div>
               </div>
@@ -301,23 +334,52 @@ export const CreateDocumentModal: React.FC<CreateDocumentModalProps> = ({
           )}
 
           {step === 1 ? (
-            <button
-              type="button"
-              onClick={() => setStep(2)}
-              className="px-5 py-2 text-sm font-medium text-white bg-blue-900 hover:bg-blue-800 rounded-lg flex items-center gap-2 cursor-pointer"
-            >
-              <span>Avançar para dados do trabalho</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-2">
+              {onImportPdf && (
+                <button
+                  type="button"
+                  onClick={() => pdfInputRef.current?.click()}
+                  className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2 cursor-pointer"
+                >
+                  <FileUp className="w-4 h-4" />
+                  <span>Importar PDF</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  if (selectedType === 'projeto_de_vida' && !periodRange) {
+                    setPeriodRange('2026–2030');
+                  }
+                  setStep(2);
+                }}
+                className="px-5 py-2 text-sm font-medium text-white bg-blue-900 hover:bg-blue-800 rounded-lg flex items-center gap-2 cursor-pointer"
+              >
+                <span>Avançar para dados do trabalho</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           ) : (
-            <button
-              type="submit"
-              form="create-doc-form"
-              className="px-5 py-2 text-sm font-medium text-white bg-blue-900 hover:bg-blue-800 rounded-lg flex items-center gap-2 cursor-pointer"
-            >
-              <Check className="w-4 h-4" />
-              <span>Criar e abrir editor</span>
-            </button>
+            <div className="flex items-center gap-2">
+              {onImportPdf && (
+                <button
+                  type="button"
+                  onClick={() => pdfInputRef.current?.click()}
+                  className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-2 cursor-pointer"
+                >
+                  <FileUp className="w-4 h-4" />
+                  <span>Importar PDF</span>
+                </button>
+              )}
+              <button
+                type="submit"
+                form="create-doc-form"
+                className="px-5 py-2 text-sm font-medium text-white bg-blue-900 hover:bg-blue-800 rounded-lg flex items-center gap-2 cursor-pointer"
+              >
+                <Check className="w-4 h-4" />
+                <span>Criar e abrir editor</span>
+              </button>
+            </div>
           )}
         </div>
       </div>

@@ -74,15 +74,17 @@ export async function exportDocumentToDocx(doc: AbntDocument): Promise<void> {
 
     if (sec.kind === 'capa') {
       preTextualPageCount += 1;
-      pushPara(
-        target,
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          children: [
-            new TextRun({ text: (doc.metadata.institution || '').toUpperCase(), bold: true, font, size: halfPtBody }),
-          ],
-        })
-      );
+      if (doc.metadata.institution) {
+        pushPara(
+          target,
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [
+              new TextRun({ text: doc.metadata.institution.toUpperCase(), bold: true, font, size: halfPtBody }),
+            ],
+          })
+        );
+      }
       if (doc.metadata.course) {
         pushPara(
           target,
@@ -96,7 +98,7 @@ export async function exportDocumentToDocx(doc: AbntDocument): Promise<void> {
         target,
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          spacing: { before: 1400, after: 2800 },
+          spacing: { before: doc.metadata.institution || doc.metadata.course ? 1400 : 400, after: 2800 },
           children: [
             new TextRun({ text: (doc.metadata.author || '').toUpperCase(), bold: true, font, size: halfPtBody }),
           ],
@@ -106,7 +108,7 @@ export async function exportDocumentToDocx(doc: AbntDocument): Promise<void> {
         target,
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          spacing: { after: doc.metadata.subtitle ? 160 : 3800 },
+          spacing: { after: doc.metadata.subtitle || doc.metadata.periodRange ? 160 : 3800 },
           children: [
             new TextRun({ text: (doc.metadata.title || '').toUpperCase(), bold: true, font, size: 28 }),
           ],
@@ -117,18 +119,30 @@ export async function exportDocumentToDocx(doc: AbntDocument): Promise<void> {
           target,
           new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { after: 3600 },
+            spacing: { after: doc.metadata.periodRange ? 140 : 3600 },
             children: [new TextRun({ text: doc.metadata.subtitle, font, size: halfPtBody })],
           })
         );
       }
-      pushPara(
-        target,
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          children: [new TextRun({ text: (doc.metadata.city || '').toUpperCase(), font, size: halfPtBody })],
-        })
-      );
+      if (doc.metadata.periodRange) {
+        pushPara(
+          target,
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 3400 },
+            children: [new TextRun({ text: `Período: ${doc.metadata.periodRange}`, font, size: 22 })],
+          })
+        );
+      }
+      if (doc.metadata.city) {
+        pushPara(
+          target,
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new TextRun({ text: doc.metadata.city.toUpperCase(), font, size: halfPtBody })],
+          })
+        );
+      }
       pushPara(
         target,
         new Paragraph({
@@ -158,12 +172,22 @@ export async function exportDocumentToDocx(doc: AbntDocument): Promise<void> {
         target,
         new Paragraph({
           alignment: AlignmentType.CENTER,
-          spacing: { after: 1800 },
+          spacing: { after: doc.metadata.periodRange ? 140 : 1800 },
           children: [
             new TextRun({ text: (doc.metadata.title || '').toUpperCase(), bold: true, font, size: 28 }),
           ],
         })
       );
+      if (doc.metadata.periodRange) {
+        pushPara(
+          target,
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 1600 },
+            children: [new TextRun({ text: `Período: ${doc.metadata.periodRange}`, font, size: 22 })],
+          })
+        );
+      }
       if (doc.metadata.natureNote) {
         pushPara(
           target,

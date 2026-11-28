@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookMarked,
@@ -9,6 +9,7 @@ import {
   FileCheck2,
   FileDown,
   FileText,
+  FileUp,
   Moon,
   Printer,
   Scale,
@@ -41,6 +42,7 @@ interface EditorViewProps {
   onBackHome: () => void;
   onChangeDoc: (updated: AbntDocument) => void;
   onOpenStandardsAdmin: () => void;
+  onImportPdfFile?: (file: File) => void;
 }
 
 export const EditorView: React.FC<EditorViewProps> = ({
@@ -51,7 +53,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
   onBackHome,
   onChangeDoc,
   onOpenStandardsAdmin,
+  onImportPdfFile,
 }) => {
+  const pdfInputRef = useRef<HTMLInputElement>(null);
   const [activeSectionId, setActiveSectionId] = useState<string>(
     doc.sections.find((s) => s.enabled && s.part === 'textual')?.id || doc.sections[0]?.id || ''
   );
@@ -184,6 +188,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
 
   return (
     <div className="h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden">
+      <input
+        ref={pdfInputRef}
+        type="file"
+        accept=".pdf,application/pdf"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f && onImportPdfFile) onImportPdfFile(f);
+          e.target.value = '';
+        }}
+      />
       {/* Workspace Top Bar (hidden on print) */}
       <header className="no-print h-14 px-3 sm:px-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
@@ -299,6 +314,17 @@ export const EditorView: React.FC<EditorViewProps> = ({
           >
             <Printer className="w-4 h-4" />
           </button>
+
+          {onImportPdfFile && (
+            <button
+              type="button"
+              onClick={() => pdfInputRef.current?.click()}
+              title="Importar conteúdo de arquivo PDF"
+              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 cursor-pointer"
+            >
+              <FileUp className="w-4 h-4" />
+            </button>
+          )}
 
           <button
             type="button"

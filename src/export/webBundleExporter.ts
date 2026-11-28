@@ -14,15 +14,16 @@ function renderElementHtml(doc: AbntDocument, el: PaginatedElement): string {
         <div class="abnt-cover-top">
           ${
             !isFolhaRosto
-              ? `<p class="abnt-bold abnt-upper">${escapeHtml(doc.metadata.institution)}</p>
+              ? `${doc.metadata.institution ? `<p class="abnt-bold abnt-upper">${escapeHtml(doc.metadata.institution)}</p>` : ''}
                  ${doc.metadata.course ? `<p class="abnt-upper">${escapeHtml(doc.metadata.course)}</p>` : ''}
-                 <p class="abnt-bold abnt-upper abnt-author-gap">${escapeHtml(doc.metadata.author)}</p>`
+                 <p class="abnt-bold abnt-upper ${doc.metadata.institution || doc.metadata.course ? 'abnt-author-gap' : ''}">${escapeHtml(doc.metadata.author)}</p>`
               : `<p class="abnt-bold abnt-upper">${escapeHtml(doc.metadata.author)}</p>`
           }
         </div>
         <div class="abnt-cover-center">
           <p class="abnt-cover-title">${escapeHtml(doc.metadata.title)}</p>
           ${doc.metadata.subtitle ? `<p class="abnt-cover-subtitle">${escapeHtml(doc.metadata.subtitle)}</p>` : ''}
+          ${doc.metadata.periodRange ? `<p class="abnt-cover-subtitle">Período: ${escapeHtml(doc.metadata.periodRange)}</p>` : ''}
         </div>
         <div class="abnt-cover-bottom">
           ${
@@ -34,7 +35,7 @@ function renderElementHtml(doc: AbntDocument, el: PaginatedElement): string {
               : ''
           }
           <div class="abnt-city-year">
-            <p class="abnt-upper">${escapeHtml(doc.metadata.city)}</p>
+            ${doc.metadata.city ? `<p class="abnt-upper">${escapeHtml(doc.metadata.city)}</p>` : ''}
             <p>${escapeHtml(doc.metadata.year)}</p>
           </div>
         </div>

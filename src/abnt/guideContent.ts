@@ -209,6 +209,49 @@ export const SECTION_GUIDES: Record<SectionKind, SectionGuideTip> = {
     starterTemplateHtml:
       '<p>O presente trabalho teve como objetivo analisar [objetivo geral]. A partir do percurso teórico e metodológico desenvolvido, foi possível responder à questão norteadora evidenciando que [resposta sintética ao problema].</p><p>Os objetivos específicos propostos foram atendidos na medida em que [resumo das entregas]. Como recomendação para estudos futuros, sugere-se investigar [desdobramento futuro].</p>',
   },
+  swot: {
+    kind: 'swot',
+    title: 'Análise SWOT (Matriz Pessoal/Estratégica)',
+    purpose: 'Organiza fatores internos (Forças e Fraquezas) e fatores externos (Oportunidades e Ameaças) preservando o diagnóstico do Projeto de Vida.',
+    checklist: [
+      'Registre os pontos reais identificados no seu diagnóstico sem omitir fatores.',
+      'Use o quadro interativo acima do editor para atualizar a tabela ABNT automaticamente.',
+    ],
+    avoid: 'Não misture fatores internos controláveis (Forças/Fraquezas) com fatores externos do ambiente (Oportunidades/Ameaças).',
+    starterTemplateHtml: '',
+  },
+  plano_acao: {
+    kind: 'plano_acao',
+    title: 'Estratégias e Ações (Plano de Ação)',
+    purpose: 'Detalha cada estratégia com objetivo, ação concreta, prazo, recursos, situação atual e indicador de conclusão.',
+    checklist: [
+      'Mantenha as estratégias originais do seu planejamento.',
+      'Preencha apenas os campos aplicáveis; campos extras são opcionais.',
+    ],
+    avoid: 'Não crie metas desconectadas da sua principal meta nem apague estratégias planejadas.',
+    starterTemplateHtml: '',
+  },
+  indicadores: {
+    kind: 'indicadores',
+    title: 'Indicadores de Progresso',
+    purpose: 'Consolida os indicadores que permitem acompanhar objetivamente o avanço entre 2026 e 2030.',
+    checklist: [
+      'Mantenha os cinco indicadores essenciais e defina métricas claras quando aplicável.',
+    ],
+    avoid: 'Evite indicadores vagos que não possam ser verificados nas revisões semestrais.',
+    starterTemplateHtml: '',
+  },
+  cronograma: {
+    kind: 'cronograma',
+    title: 'Revisão, Ajustes e Cronograma 2026–2030',
+    purpose: 'Estrutura a linha do tempo semestral de 2026 a 2030 e os ciclos de revisão periódica para ajustes de rota.',
+    checklist: [
+      'Distribua metas editáveis por ano e semestre (2026–2030).',
+      'Registre critérios e períodos de revisão periódica.',
+    ],
+    avoid: 'Não exclua a revisão periódica prevista no planejamento.',
+    starterTemplateHtml: '',
+  },
   referencias: {
     kind: 'referencias',
     title: 'Referências (NBR 6023:2025)',
@@ -359,6 +402,35 @@ export function getWorkflowStagesForType(docType: DocumentTypeId): WorkflowStage
         title: 'Referências e Conformidade',
         description: 'Cadastre as referências do projeto e execute o verificador ABNT antes de exportar.',
         relatedKinds: ['referencias'],
+      },
+    ];
+  }
+
+  if (docType === 'projeto_de_vida') {
+    return [
+      {
+        step: 1,
+        title: 'Identificação, Capa e Visão de Futuro',
+        description: 'Informe autor, título, período (2026–2030), cidade, ano e redija Visão de Futuro e Principal Meta.',
+        relatedKinds: ['capa', 'folha_rosto', 'custom_textual'],
+      },
+      {
+        step: 2,
+        title: 'Análise SWOT, Estratégias e Indicadores',
+        description: 'Organize Forças/Fraquezas/Oportunidades/Ameaças, plano de ação das estratégias e os indicadores de progresso.',
+        relatedKinds: ['swot', 'plano_acao', 'indicadores'],
+      },
+      {
+        step: 3,
+        title: 'Cronograma 2026–2030, Visão 2030 e Considerações',
+        description: 'Preencha as metas semestrais com revisão periódica, Visão para 2030 e Considerações Finais.',
+        relatedKinds: ['cronograma', 'custom_textual', 'conclusao'],
+      },
+      {
+        step: 4,
+        title: 'Verificação ABNT e Exportação',
+        description: 'Conferir sumário, paginação A4 e exportar para PDF/Impressão, JSON ou pacote HTML/CSS/JS.',
+        relatedKinds: ['sumario', 'referencias'],
       },
     ];
   }

@@ -11,9 +11,11 @@ import {
 import { CreateDocumentModal } from './components/CreateDocumentModal';
 import { EditorView } from './components/EditorView';
 import { HomeView } from './components/HomeView';
+import { PdfImportModal } from './components/PdfImportModal';
 import { StandardsAdminModal } from './components/StandardsAdminModal';
 import { WritingGuideModal } from './components/WritingGuideModal';
 import { sanitizeFileName } from './export/pdfExporter';
+import { extractPdfToPreview, PdfExtractionPreview } from './export/pdfImporter';
 import {
   clearRecoverySnapshot,
   createDocumentFromTemplate,
@@ -45,6 +47,7 @@ export default function App() {
   });
   const [showStandardsModal, setShowStandardsModal] = useState(false);
   const [showHomeGuideModal, setShowHomeGuideModal] = useState(false);
+  const [pdfPreview, setPdfPreview] = useState<PdfExtractionPreview | null>(null);
   const [recoveryCandidate, setRecoveryCandidate] = useState<{ savedAt: string; doc: AbntDocument } | null>(null);
   const [appToast, setAppToast] = useState<string | null>(null);
 
@@ -95,6 +98,7 @@ export default function App() {
     author: string;
     title: string;
     subtitle: string;
+    periodRange?: string;
     advisor: string;
     city: string;
     year: string;
@@ -110,6 +114,7 @@ export default function App() {
         author: payload.author,
         title: payload.title,
         subtitle: payload.subtitle,
+        periodRange: payload.periodRange,
         advisor: payload.advisor,
         city: payload.city,
         year: payload.year,
@@ -212,6 +217,13 @@ export default function App() {
 
   const handleImportProjectFile = async (file: File) => {
     try {
+      if (file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf') {
+        notify('Extraindo texto e estrutura do PDF...');
+        const preview = await extractPdfToPreview(file);
+        setPdfPreview(preview);
+        return;
+      }
+
       const text = await file.text();
       if (file.name.endsWith('.json') || file.name.endsWith('.abntproj')) {
         const merged = await documentRepository.importBackup(text);
@@ -240,8 +252,71 @@ export default function App() {
         notify('Texto importado e estruturado no formato ABNT.');
       }
     } catch {
-      notify('Não foi possível abrir o arquivo selecionado.');
+      notify('Não foi possível abrir ou extrair o arquivo selecionado.');
     }
+  };
+
+  const buildSectionsFromPdfPreview = (baseDoc: AbntDocument, preview: PdfExtractionPreview): AbntDocument => {
+    const preSections = baseDoc.sections.filter((s) => s.part === 'pre_textual');
+    const postSections = baseDoc.sections.filter((s) => s.part === 'post_textual');
+    const extractedTextual = preview.sections
+      .filter((s) => s.kind !== 'referencias')
+      .map((s) => ({
+        id: uid('sec'),
+        kind: s.kind,
+        part: 'textual' as const,
+        title: s.title,
+        level: s.level,
+        content: s.html,
+        enabled: true,
+      }));
+
+    const refExtracted = preview.sections.find((s) => s.kind === 'referencias');
+    const updatedPost = postSections.map((p) =>
+      p.kind === 'referencias' && refExtracted ? { ...p, enabled: true, content: refExtracted.html } : p
+    );
+
+    return {
+      ...baseDoc,
+      metadata: {
+        ...baseDoc.metadata,
+        title: preview.detectedTitle || baseDoc.metadata.title,
+        subtitle: preview.detectedSubtitle || baseDoc.metadata.subtitle,
+        author: preview.detectedAuthor || baseDoc.metadata.author,
+        city: preview.detectedCity || baseDoc.metadata.city,
+        year: preview.detectedYear || baseDoc.metadata.year,
+        periodRange: preview.detectedPeriodRange || baseDoc.metadata.periodRange,
+      },
+      sections: [...preSections, ...extractedTextual, ...updatedPost],
+      lifeProject: preview.lifeProject || baseDoc.lifeProject,
+    };
+  };
+
+  const handleConfirmPdfNewDocument = async (edited: PdfExtractionPreview) => {
+    const base = createDocumentFromTemplate(edited.detectedType, {
+      title: edited.detectedTitle,
+      subtitle: edited.detectedSubtitle,
+      author: edited.detectedAuthor || 'Autor do Documento',
+      city: edited.detectedCity,
+      year: edited.detectedYear,
+      periodRange: edited.detectedPeriodRange,
+    });
+    const populated = buildSectionsFromPdfPreview(base, edited);
+    const saved = await documentRepository.saveDocument(populated);
+    const fresh = await documentRepository.listDocuments();
+    setDocuments(fresh);
+    setActiveDoc(saved);
+    setPdfPreview(null);
+    setSaveStatusText('PDF importado em novo documento');
+    notify('PDF importado com preservação do conteúdo original.');
+  };
+
+  const handleConfirmPdfMergeIntoActive = async (edited: PdfExtractionPreview) => {
+    if (!activeDoc) return;
+    const populated = buildSectionsFromPdfPreview(activeDoc, edited);
+    handleChangeDoc(populated);
+    setPdfPreview(null);
+    notify('Conteúdo do PDF aplicado ao trabalho aberto.');
   };
 
   const handleUpdateStandards = async (updated: AbntStandardRule[]) => {
@@ -284,6 +359,7 @@ export default function App() {
           onBackHome={handleBackHome}
           onChangeDoc={handleChangeDoc}
           onOpenStandardsAdmin={() => setShowStandardsModal(true)}
+          onImportPdfFile={handleImportProjectFile}
         />
       ) : (
         <HomeView
@@ -311,7 +387,19 @@ export default function App() {
           initialType={createModalState.preselected}
           profiles={profiles}
           onClose={() => setCreateModalState({ open: false })}
+          onImportPdf={handleImportProjectFile}
           onCreate={handleCreateDocument}
+        />
+      )}
+
+      {/* PDF Extraction Preview Modal */}
+      {pdfPreview && (
+        <PdfImportModal
+          preview={pdfPreview}
+          hasActiveDoc={Boolean(activeDoc)}
+          onClose={() => setPdfPreview(null)}
+          onConfirmNewDocument={handleConfirmPdfNewDocument}
+          onConfirmMergeIntoActive={activeDoc ? handleConfirmPdfMergeIntoActive : undefined}
         />
       )}
 
